@@ -4,12 +4,15 @@ import { useState } from 'react';
 import { MOODS, type MoodConfig } from '@/lib/mood-mapping';
 import { tmdb, type Movie } from '@/lib/tmdb';
 import Image from 'next/image';
+import MovieTrailerModal from './MovieTrailerModal';
 
 export default function VibeMatcher() {
   const [selectedMood, setSelectedMood] = useState<MoodConfig | null>(null);
   const [movies, setMovies] = useState<Movie[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleMoodSelect = async (mood: MoodConfig) => {
     setSelectedMood(mood);
@@ -104,6 +107,10 @@ export default function VibeMatcher() {
             {movies.map((movie) => (
               <div
                 key={movie.id}
+                onClick={() => {
+                  setSelectedMovie(movie);
+                  setIsModalOpen(true);
+                }}
                 className="group cursor-pointer transform transition-transform hover:scale-105"
               >
                 <div className="relative aspect-[2/3] rounded-lg overflow-hidden bg-gray-200 dark:bg-gray-800 mb-2">
@@ -132,6 +139,15 @@ export default function VibeMatcher() {
           </div>
         </div>
       )}
+
+      <MovieTrailerModal
+        movie={selectedMovie}
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          setSelectedMovie(null);
+        }}
+      />
     </div>
   );
 }

@@ -27,6 +27,22 @@ export interface Keyword {
   name: string;
 }
 
+export interface Video {
+  id: string;
+  key: string;
+  name: string;
+  site: string;
+  type: string;
+  size: number;
+  official: boolean;
+  published_at: string;
+}
+
+export interface VideoResponse {
+  id: number;
+  results: Video[];
+}
+
 export interface MovieResponse {
   page: number;
   results: Movie[];
@@ -127,6 +143,11 @@ class TMDBClient {
     return this.fetchAPI<{ results: Keyword[] }>('/search/keyword', {
       query,
     });
+  }
+
+  // 영화 비디오 가져오기
+  async getMovieVideos(movieId: number): Promise<VideoResponse> {
+    return this.fetchAPI<VideoResponse>(`/movie/${movieId}/videos`);
   }
 
   // 이미지 URL 생성

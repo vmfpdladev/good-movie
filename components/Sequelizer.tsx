@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { tmdb, type Movie } from '@/lib/tmdb';
 import Image from 'next/image';
+import MovieTrailerModal from './MovieTrailerModal';
 
 export default function Sequelizer() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -12,6 +13,8 @@ export default function Sequelizer() {
   const [loading, setLoading] = useState(false);
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [trailerMovie, setTrailerMovie] = useState<Movie | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleSearch = async (query: string) => {
     if (!query.trim()) {
@@ -146,7 +149,13 @@ export default function Sequelizer() {
       </div>
 
       {selectedMovie && (
-        <div className="mb-8 p-4 rounded-lg bg-gray-50 dark:bg-gray-800">
+        <div 
+          onClick={() => {
+            setTrailerMovie(selectedMovie);
+            setIsModalOpen(true);
+          }}
+          className="mb-8 p-4 rounded-lg bg-gray-50 dark:bg-gray-800 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+        >
           <div className="flex gap-4">
             {selectedMovie.poster_path && (
               <div className="relative w-24 h-36 flex-shrink-0 rounded overflow-hidden bg-gray-200 dark:bg-gray-700">
@@ -160,7 +169,10 @@ export default function Sequelizer() {
               </div>
             )}
             <div className="flex-1">
-              <h3 className="text-xl font-bold mb-2">{selectedMovie.title}</h3>
+              <div className="flex items-center gap-2 mb-2">
+                <h3 className="text-xl font-bold">{selectedMovie.title}</h3>
+                <span className="text-xs text-blue-600 dark:text-blue-400">트레일러 보기</span>
+              </div>
               <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
                 {selectedMovie.overview || '설명이 없습니다.'}
               </p>
@@ -194,6 +206,10 @@ export default function Sequelizer() {
             {recommendedMovies.map((movie) => (
               <div
                 key={movie.id}
+                onClick={() => {
+                  setTrailerMovie(movie);
+                  setIsModalOpen(true);
+                }}
                 className="group cursor-pointer transform transition-transform hover:scale-105"
               >
                 <div className="relative aspect-[2/3] rounded-lg overflow-hidden bg-gray-200 dark:bg-gray-800 mb-2">
@@ -222,6 +238,15 @@ export default function Sequelizer() {
           </div>
         </div>
       )}
+
+      <MovieTrailerModal
+        movie={trailerMovie}
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          setTrailerMovie(null);
+        }}
+      />
     </div>
   );
 }
